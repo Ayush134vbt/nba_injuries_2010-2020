@@ -74,4 +74,4 @@
 - Some Injury rows describe illness (e.g. flu), not injury. [FILL IN: how this is handled, once decided in Stage 3b]
 - Raw season counts are affected by the 2011 lockout and the 2020 COVID suspension (shorter or irregular seasons), so trend comparisons need care.
 - Team is not used to define a unique injury event. [FILL IN: your reason; see note below]
-- The cutoff date for the Hornets/Pelicans split is based on the franchise rename dates, not on a field in the data, so rows near the cutoff could be misassigned.
+- The cutoff date for the Hornets/Pelicans split is based on the franchise rename dates not on a field in the data, so rows near the cutoff could be misassigned.
