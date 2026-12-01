@@ -75,3 +75,41 @@
 - Raw season counts are affected by the 2011 lockout and the 2020 COVID suspension (shorter or irregular seasons), so trend comparisons need care.
 - Team is not used to define a unique injury event. [FILL IN: your reason; see note below]
 - The cutoff date for the Hornets/Pelicans split is based on the franchise rename dates not on a field in the data, so rows near the cutoff could be misassigned.
+
+### Stage 3b: Injury category (Body Part and Nature)
+- Added two columns to `stage_2`: `Body Part` (which part of the body) and `Nature` (what kind of problem, e.g. sprain, fracture, surgery). Both are filled by formula from two lookup tables, `tblBodyPart` (sheet `lookup_bodypart`, [FILL IN] keywords) and `tblNature` (sheet `lookup_nature`, [FILL IN] keywords). Each has the columns Keyword, Category and Priority.
+- **Why two columns:** body part is needed for the repeat-injury rule in Stage 4 (same player and same body part within N days) and for the "knee is most common" prediction. Nature keeps information that body part alone loses (e.g. surgery vs sprain on the same knee).
+
+**Rule:**
+- For each Notes cell, the formula tests every keyword with SEARCH. Among the matching keywords, the one with the lowest priority number wins, and its category is returned. If nothing matches, the label is `No match`.
+- Body Part ties (two body parts at the same priority) go to the part mentioned first in the note (score = priority × 1000 + position in text).
+- Priority belongs to the category: specific parts = 1, region-level words (foot, hand) = 2. Nature order: Surgery 1, Fracture 2, Dislocation 2.5, Concussion 3, Tear 4, Sprain 5, Contusion 6.5, Spasm 7, Inflammation 7.5, Soreness 8, Illness 10, Rest 11, Unspecified ("injury" only) 99.
+- Side (left/right) and status text (DTD, DNP, out for season) are ignored.
+
+**Category decisions:**
+- Concussion is both a Nature and a Body Part category, so concussions count in the repeat-injury analysis.
+- Thumb → Finger; toe and heel → Foot; Achilles kept as its own category (can be merged later by editing the Category column only).
+- Hyperextension → Sprain; stress reaction left unmatched; appendectomy → Surgery (procedures map to Surgery).
+- "Rest" outranks "injury", so "ankle injury / rest" has Body Part Ankle and Nature Rest.
+- Rows with no body part (bare "placed on IL", rest, illness, DNP) are kept but labelled `No match` and excluded from the body-part analysis. [FILL IN: which questions illness rows are counted in]
+
+**Whole-word matching:** `hip` matched inside "chip fracture in left ankle". The formula searches the note with a leading space, and `hip` has a leading space in the table so it only matches the whole word. Other short keywords were read against their matches with a UNIQUE/FILTER list, and `hip` was the only one that needed it. [FILL IN if that changes]
+
+**Dictionary versions (share of 17,559 rows with No match):**
+
+| Version | Body Part | Nature |
+|---|---|---|
+| v1 (first dictionary) | 48.7% | 32.8% |
+| v2 | 40.0% | 31.4% |
+| v3 | 35.7% | 26.5% |
+| v4 | 34.9% | 26.2% |
+| v5 (final) | [FILL IN] | [FILL IN] |
+
+I stopped adding keywords when the biggest unmatched rows were the legitimate ones (bare "placed on IL", rest, illness, DNP) and the remaining gaps were phrases of about 10 rows or fewer.
+
+**Checks:**
+- Both pivots total 17,559. [FILL IN: confirmed after final refresh]
+- Random spot-check of 50 rows: [FILL IN: errors out of 50]
+- No match share by season: [FILL IN: stable or drifting]
+
+**Problems found and fixed:** a header with a trailing space broke the structured references; a blank row in a lookup table would have matched every note; pasting over rows erased keywords; short keywords matched inside other words.
