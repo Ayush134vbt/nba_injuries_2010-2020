@@ -15,7 +15,7 @@
   - Neither: 4 rows
   - Total: 27,105 (reconciles to the raw data)
 - Reconciliation: Return + Both = 9,542 (matches the Acquired count); Injury + Both = 17,560 (matches the Relinquished count); Neither − Both = 3, which accounts for the gap in Stage 1.
-- The Injury rows were copied as values into a new sheet, `stage_2` (17,559 rows; a PivotTable on `stage_2` also totals 17,559). [FILL IN: whether you kept the original row number as a column for traceability]
+- The Injury rows were copied as values into a new sheet, `stage_2` (17,559 rows; a PivotTable on `stage_2` also totals 17,559). The original row number was not kept; rows can be traced back by Date, player and Notes.
 
 ### Stage 3a: Season assignment
 - Added two columns to `stage_2`: `Season Start Year` (number) and `Season` (text, e.g. `2014-15`). The settings sit on the `parameters` sheet as named cells: `SeasonStartMonth` (7), `ExcStart` (1 Jul 2020) and `ExcEnd` (6 Oct 2020), so the rule can be changed and tested without editing formulas.
@@ -46,16 +46,76 @@
 - 2010-11 starts 3 Oct 2010, the first row of the data, so it is complete from its start.
 - 2019-20 is a truncated, irregular season (no rows in Apr 2020).
 - 2011-12 is a lockout season: Oct–Nov 2011 has 1 row in total, versus 57–258 in other Octobers. The season began on 25 Dec 2011.
-- 2013-14 has the most rows (2,402), well above every other season (about 1,400–1,900). [FILL IN: what you found when you investigated, e.g. a real increase or a change in how injuries were reported]
-- Season counts are therefore not directly comparable between seasons. [FILL IN: how you account for this in the analysis]
+- 2013-14 has the most rows (2,402), well above every other season (about 1,400–1,900). About 68% of its rows are "(DNP)" entries (see "Reporting changes across seasons"), so the peak reflects how the source recorded injuries, not necessarily more injuries.
+- Season counts are therefore not directly comparable between seasons. This is handled in Stage 4 (unique injury events) and with the caveats described under "Reporting changes across seasons".
+
+### Stage 3b: Injury category (Body Part and Nature)
+- Added two columns to `stage_2`: `Body Part` (which part of the body) and `Nature` (what kind of problem, e.g. sprain, fracture, surgery). Both are filled by formula from two lookup tables, `tblBodyPart` (sheet `lookup_bodypart`, 29 keywords) and `tblNature` (sheet `lookup_nature`, 31 keywords). Each has the columns Keyword, Category and Priority. I also added a `Status` column (see "Reporting changes across seasons" below).
+- **Why two columns:** body part is needed for the repeat-injury rule in Stage 4 (same player and same body part within N days) and for the "knee is most common" prediction. Nature keeps information that body part alone loses (e.g. surgery vs sprain on the same knee).
+
+**Rule:**
+- For each Notes cell, the formula tests every keyword with SEARCH. Among the matching keywords, the one with the lowest priority number wins, and its category is returned. If nothing matches, the label is `No match`.
+- Body Part ties (two body parts at the same priority) go to the part mentioned first in the note (score = priority × 1000 + position in text).
+- Priority belongs to the category: specific parts = 1, region-level words (foot, hand, leg) = 2. Nature order: Surgery 1, Fracture 2, Dislocation 2.5, Concussion 3, Tear 4, Sprain 5, Contusion 6.5, Spasm 7, Inflammation 7.5, Soreness 8, Illness 10, Rest 11, Unspecified ("injury" only) 99.
+- Side (left/right) and status text (DTD, DNP, out for season) are ignored.
+
+**Category decisions:**
+- Concussion is both a Nature and a Body Part category, so concussions count in the repeat-injury analysis.
+- Thumb → Finger; toe and heel → Foot; Achilles kept as its own category (can be merged later by editing the Category column only).
+- Hyperextension → Sprain; stress reaction left unmatched; appendectomy → Surgery (procedures map to Surgery).
+- "Rest" outranks "injury", so "ankle injury / rest" has Body Part Ankle and Nature Rest.
+- Rows with no body part (bare "placed on IL", rest, illness, DNP) are kept but labelled `No match` and excluded from the body-part analysis. Illness is reported as a separate count (see Decisions).
+
+**Whole-word matching:** short keywords can match inside other words: `hip` matched "chip fracture in left ankle", and `leg` matched "legal problems". The formula pads the note with a space at each end, and `hip` and `leg` carry spaces in the table so they only match whole words. Other keywords were read against their matches with a UNIQUE/FILTER list.
+
+**Dictionary versions (share of 17,559 rows with No match):**
+
+| Version | Body Part | Nature |
+|---|---|---|
+| v1 (first dictionary) | 48.7% | 32.8% |
+| v2 | 40.0% | 31.4% |
+| v3 | 35.7% | 26.5% |
+| v4 | 34.9% | 26.2% |
+| v5 (final) | 34.1% | 23.2% |
+
+I stopped adding keywords when the biggest unmatched rows were the legitimate ones (bare "placed on IL", rest, illness, DNP) and the remaining gaps were phrases of about 10 rows or fewer.
+
+**Checks:**
+- Both pivots total 17,559, with no blank or zero category. Confirmed after refresh.
+- **Spot-check:** 50 random rows (sample fixed as values), judged blind against these rules. Body Part: 49 of 50 correct (the miss: "bruised left leg", where `leg` was not yet a keyword). Nature: 49 of 50 (the miss: "adverse reaction to medicine", not matched as illness). Both were fixed afterwards (keywords `leg`, `allergic`, `adverse`). 35 of the 50 rows had a body part and 15 were No match. One error in 50 gives a 95% interval of roughly 0.4% to 10% for the error rate, so the sample is too small to be precise. It was not repeated on a sample of rows with a body part only.
+- One more ambiguous row was counted as correct: a note naming two problems ("sore foot / ankle injury") gets one Body Part and one Nature, chosen independently.
+
+**Problems found and fixed:** a header with a trailing space broke the structured references; a blank row in a lookup table would have matched every note; pasting over rows erased keywords; short keywords matched inside other words.
+
+### Reporting changes across seasons
+- **No match share by season (Body Part):** 2010-11 37.9%, 2011-12 27.6%, 2012-13 27.2%, 2013-14 25.2%, 2014-15 41.6%, 2015-16 43.3%, 2016-17 43.2%, 2017-18 43.9%, 2018-19 29.7%, 2019-20 23.8%. It is not flat. The spot-check found about 1 error in 50, so the dictionary does not explain the shift.
+- I added a `Status` column from the format of each note: IL (contains "placed on IL"), DNP, DTD, Out ("(out for season/indefinitely)") or Other. Counts total 17,559 (DNP 4,654; DTD 3,387; IL 8,303; Out 1,156; Other 59).
+
+| Season | Rows | DNP | DTD | IL | Body Part No match |
+|---|---|---|---|---|---|
+| 2010-11 | 1,774 | 37.7% | 3.7% | 53.6% | 37.9% |
+| 2011-12 | 1,924 | 63.2% | 2.7% | 30.2% | 27.6% |
+| 2012-13 | 1,868 | 58.1% | 2.4% | 34.1% | 27.2% |
+| 2013-14 | 2,402 | 68.4% | 1.2% | 25.7% | 25.2% |
+| 2014-15 | 1,448 | 1.4% | 34.3% | 53.5% | 41.6% |
+| 2015-16 | 1,635 | 0.4% | 40.6% | 49.9% | 43.3% |
+| 2016-17 | 1,824 | 0.6% | 37.7% | 53.3% | 43.2% |
+| 2017-18 | 1,889 | 0.2% | 26.4% | 65.3% | 43.9% |
+| 2018-19 | 1,437 | 0.0% | 31.3% | 60.7% | 29.7% |
+| 2019-20 | 1,358 | 0.0% | 29.3% | 62.7% | 23.8% |
+
+- **The 2013-14 explanation:** "(DNP)" entries make up 68% of that season's rows (1,643 of 2,402) and almost vanish from 2014-15 on, with "(DTD)" entries growing at the same time. The likely explanation is a change in how the source recorded injuries around 2014-15: earlier seasons contain many per-game "did not play" entries, so the same injury appears in several rows.
+- **Check on one player:** Jason Smith (Pelicans, 2013-14) has 38 DNP rows, all for the right knee ("bone bruise in right knee" on 27 Dec 2013, then "right knee injury (DNP)" from 18 Jan 2014). After 18 Jan the rows fall every 1–3 days, with gaps of up to 10 days (12–22 Feb). This is consistent with one row per missed game, so a single injury appears as many rows. The Nature label changes within the run (Contusion, then Unspecified) but the Body Part stays Knee, which is why Stage 4 matches on Body Part and not Nature.
+- **Consequence:** raw row counts cannot be compared across the 2014 break, and a drop in rows in 2014-15 is not evidence of fewer injuries. DNP notes almost always name a body part, while bare "placed on IL" notes do not, which is why the No match share moves with the format mix.
+- **How seasons are made comparable:** Stage 4 collapses repeated reports into unique injury events (same player and same body part within N days), so counts don't depend on the reporting style. [FILL IN AFTER STAGE 4: your final choice for N and the result] Until then, any count across seasons is reported with this caveat.
 
 ### Decisions
 - **Both (1 row):** John Collins, 23/03/18. Name appeared in both columns, but Notes said "returned to lineup", so it is a return. Excluded from the injury analysis. This shows the Acquired/Relinquished rule is a shortcut, and the Notes text is the real signal.
 - **Neither (4 rows):** no player named in either column (one "placed on IL", two "activated from IL", one COVID-19 entry). Excluded because they can't be attributed to a player or an injury type.
 - **Total excluded at this step:** 5 of 27,105 rows (about 0.02%), so the effect on results is negligible.
 - **Blank Team (2 injury rows):** rows 13009 (2/09/15, Glen Davis) and 13011 (3/09/15, Landry Fields). Filled from ESPN team history as of those dates (Glen Davis → Clippers, Landry Fields → Raptors). Edited in `clean_data` only; `raw_data` untouched.
-- **Unexpected team name "Bullets" (1 row, 5/11/17):** The Washington Bullets became the Wizards in 1997, so this is a data-entry error. Changed to "Wizards" in `clean_data` (`raw_data` untouched). [FILL IN: your basis for choosing Wizards, e.g. the player's team on that date or the Notes]
-- **Illness rows:** [FILL IN in Stage 3b: how rows describing illness (e.g. flu, COVID-19) are handled]
+- **Unexpected team name "Bullets" (1 row, 5/11/17):** The Washington Bullets became the Wizards in 1997, so this is a data-entry error. Changed to "Wizards" in `clean_data` (`raw_data` untouched). Basis: the player on that row (Marion Hillard) was on the Wizards on that date, confirmed on ESPN's website.
+- **Illness rows (e.g. flu, stomach virus, infections):** kept, not deleted. They get Nature = Illness and, because they name no body part, Body Part = No match, so they fall outside the body-part analysis. Illness is reported as a separate count.
 
 ### Team name standardisation
 - Team names changed during 2010-2020 (New Orleans Hornets → Pelicans in 2013; Charlotte Bobcats → Hornets in 2014), so the same franchise appears under different names. The Team column is kept as recorded; a new column `Team Clean` holds standardised names, using today's franchise names.
@@ -71,45 +131,12 @@
 ### Limitations
 - A row is a report, not necessarily a new injury; one injury can appear in several rows (e.g. injury, then "placed on IL").
 - The data has no games missed, minutes or severity, so changes over time could reflect changes in reporting, not changes in injuries.
-- Some Injury rows describe illness (e.g. flu), not injury. [FILL IN: how this is handled, once decided in Stage 3b]
-- Raw season counts are affected by the 2011 lockout and the 2020 COVID suspension (shorter or irregular seasons), so trend comparisons need care.
-- Team is not used to define a unique injury event. [FILL IN: your reason; see note below]
+- The recording style of the notes changed around 2014-15 (see "Reporting changes across seasons"), so counts of rows are not comparable across seasons without de-duplication.
+- Raw season counts are also affected by the 2011 lockout and the 2020 COVID suspension (shorter or irregular seasons), so trend comparisons need care.
+- Some rows describe illness (e.g. flu), not injury. They are kept and labelled Nature = Illness (see Decisions).
+- About 34% of rows have no body part (many are bare "placed on IL") and are excluded from the body-part analysis; Nature could not be classified for about 23% of rows.
+- Each note gets one Body Part and one Nature, chosen independently, so a note naming two injuries can receive a mismatched pair (e.g. "fractured tibia in left leg and dislocated left ankle" is labelled Ankle / Fracture).
+- Left and right side are ignored, so a left-ankle and a right-ankle sprain count as the same body part (this affects repeat-injury counts in Stage 4).
+- Labels were checked on a random sample of 50 rows, not every row (about 1 error in 50, with a wide interval).
+- Team is not used to define a unique injury event: an injury belongs to a player, not a team, and players get traded mid-injury, so including Team would split one injury into two events.
 - The cutoff date for the Hornets/Pelicans split is based on the franchise rename dates not on a field in the data, so rows near the cutoff could be misassigned.
-
-### Stage 3b: Injury category (Body Part and Nature)
-- Added two columns to `stage_2`: `Body Part` (which part of the body) and `Nature` (what kind of problem, e.g. sprain, fracture, surgery). Both are filled by formula from two lookup tables, `tblBodyPart` (sheet `lookup_bodypart`, [FILL IN] keywords) and `tblNature` (sheet `lookup_nature`, [FILL IN] keywords). Each has the columns Keyword, Category and Priority.
-- **Why two columns:** body part is needed for the repeat-injury rule in Stage 4 (same player and same body part within N days) and for the "knee is most common" prediction. Nature keeps information that body part alone loses (e.g. surgery vs sprain on the same knee).
-
-**Rule:**
-- For each Notes cell, the formula tests every keyword with SEARCH. Among the matching keywords, the one with the lowest priority number wins, and its category is returned. If nothing matches, the label is `No match`.
-- Body Part ties (two body parts at the same priority) go to the part mentioned first in the note (score = priority × 1000 + position in text).
-- Priority belongs to the category: specific parts = 1, region-level words (foot, hand) = 2. Nature order: Surgery 1, Fracture 2, Dislocation 2.5, Concussion 3, Tear 4, Sprain 5, Contusion 6.5, Spasm 7, Inflammation 7.5, Soreness 8, Illness 10, Rest 11, Unspecified ("injury" only) 99.
-- Side (left/right) and status text (DTD, DNP, out for season) are ignored.
-
-**Category decisions:**
-- Concussion is both a Nature and a Body Part category, so concussions count in the repeat-injury analysis.
-- Thumb → Finger; toe and heel → Foot; Achilles kept as its own category (can be merged later by editing the Category column only).
-- Hyperextension → Sprain; stress reaction left unmatched; appendectomy → Surgery (procedures map to Surgery).
-- "Rest" outranks "injury", so "ankle injury / rest" has Body Part Ankle and Nature Rest.
-- Rows with no body part (bare "placed on IL", rest, illness, DNP) are kept but labelled `No match` and excluded from the body-part analysis. [FILL IN: which questions illness rows are counted in]
-
-**Whole-word matching:** `hip` matched inside "chip fracture in left ankle". The formula searches the note with a leading space, and `hip` has a leading space in the table so it only matches the whole word. Other short keywords were read against their matches with a UNIQUE/FILTER list, and `hip` was the only one that needed it. [FILL IN if that changes]
-
-**Dictionary versions (share of 17,559 rows with No match):**
-
-| Version | Body Part | Nature |
-|---|---|---|
-| v1 (first dictionary) | 48.7% | 32.8% |
-| v2 | 40.0% | 31.4% |
-| v3 | 35.7% | 26.5% |
-| v4 | 34.9% | 26.2% |
-| v5 (final) | [FILL IN] | [FILL IN] |
-
-I stopped adding keywords when the biggest unmatched rows were the legitimate ones (bare "placed on IL", rest, illness, DNP) and the remaining gaps were phrases of about 10 rows or fewer.
-
-**Checks:**
-- Both pivots total 17,559. [FILL IN: confirmed after final refresh]
-- Random spot-check of 50 rows: [FILL IN: errors out of 50]
-- No match share by season: [FILL IN: stable or drifting]
-
-**Problems found and fixed:** a header with a trailing space broke the structured references; a blank row in a lookup table would have matched every note; pasting over rows erased keywords; short keywords matched inside other words.
