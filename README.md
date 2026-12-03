@@ -256,7 +256,6 @@ Body Part pivots.
 | 2 | 2019-20 has more injuries than 2010-11, despite COVID | Supported on matched events only; not established overall (see Q2). |
 | 3 | Teams do not differ in injuries by type | Not supported at 5% (p = 0.013), but the effect is small (V = 0.10) and diffuse (see Q3). |
 | 4 | The number of injuries increases over time | Pending (Q4) |
-| 5 | Repeat injuries increase over time | Pending |
 
 ### Q1: Types of injury and the most common
 
