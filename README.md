@@ -255,7 +255,7 @@ Body Part pivots.
 | 1 | Knee injuries are the most common | Not supported: ankle was marginally higher (1,128 vs 1,115). Near-tie. |
 | 2 | 2019-20 has more injuries than 2010-11, despite COVID | Supported on matched events only; not established overall (see Q2). |
 | 3 | Teams do not differ in injuries by type | Not supported at 5% (p = 0.013), but the effect is small (V = 0.10) and diffuse (see Q3). |
-| 4 | The number of injuries increases over time | Pending (Q4) |
+| 4 | The number of injuries increases over time | Can't tell: direction depends on the unmatched bound; rise within 2014-18 only (see Q4). |
 
 ### Q1: Types of injury and the most common
 
@@ -367,4 +367,35 @@ Figure: `figures/q3_team_residuals.png` (adjusted standardised residuals)
 - `figures/q1_body_part.png`: top 10 body parts plus "Other", matched events (counts)
 - `figures/q2_shares_by_season.png`: body-part share of matched events, 2010-11 vs 2019-20
 - `figures/q3_team_residuals.png`: adjusted standardised residuals, team by body part
+- `figures/q4_trend.png`: injury events per season (matched, total lower, total upper) with era markers
 
+
+### Q4: Has the number of injuries increased over time?
+
+**Method:** unique injury events per season, shown three ways: matched events,
+matched + unmatched lower bound, and matched + unmatched upper bound. Changes are
+compared within recording eras (last season / first season - 1). The Q4 table
+(sheet `q4_trend`) was copied from the Stage 4 results.
+
+**Decision rule (set after seeing the season counts):** "increased" only if all
+three measures rise and the result does not depend on a recording change.
+
+| Era | Matched | Total lower | Total upper |
+|---|---|---|---|
+| 2010-14 | -1.0% | -8.7% | -12.9% |
+| 2014-18 | +9.7% | +15.0% | +25.7% |
+| 2018-20 | +6.9% | +2.3% | -9.8% |
+
+**Result:** from 2010-11 to 2019-20, matched events rose 38% and the lower total
+about 11%, but the upper total fell about 17%. In 2010-14 the counts moved up and
+down and ended lower. In 2014-18 all three measures ended higher, mostly because
+of 2017-18; matched and lower totals dipped in 2015-16. In 2018-20 the measures
+disagree.
+
+**Prediction check:** whether injuries increased over the decade cannot be
+determined. There is a rise within 2014-18, but the direction over the whole
+period depends on how unmatched events are counted, and the recording style
+changed between eras.
+**Limitations:** counts are not adjusted for season length (2011-12 lockout,
+irregular 2019-20), each era has only two to four seasons, and no statistical
+test was run.
