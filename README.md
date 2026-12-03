@@ -1,3 +1,18 @@
+## Project questions and predictions
+
+### Questions
+1. What types of injury are there, and which is the most common?
+2. How do the 2010-11 and 2019-20 seasons compare in injury counts and types?
+3. Do teams differ in their injuries by type?
+4. Has the number of injuries increased over time?
+5. Which players have the most injuries?
+
+### Predictions (written before the analysis)
+1) I would expect knee injuries to be the most common type
+2) I would expect 2019-20 to have more injuries despite the COVID. 
+3) I wouldn't expect teams to differ in their injuries by type. 
+4) I would expect the number of injuries to increase over time 
+
 ## Data cleaning log
 
 ### Stage 1: Inspection
@@ -223,3 +238,134 @@ Events per season. Matched events use rows with a Body Part (Rest and Illness ex
 - **Non-injury rows beyond Rest:** a few notes ("personal reasons", "conditioning") are not injuries but are not labelled Rest.
 - **Nature not comparable** with 2018-20, where it is often missing.
 - **The choice of N** moves the matched total by about 9% across 30-90 days.
+
+## Stage 5: PivotTables and charts
+
+**Source for all pivots:** `tblEvents` (sheet `events_values`), a values copy of
+`stage_4_events`. One event = same player and Body Part with each row within 60
+days of the previous. Pivots sum **Event Start** (1 on the first row of an event,
+0 on continuation rows), so totals count events, not rows. All totals reconcile to
+5,648 matched events. A "(blank)" row with 0 events was filtered out of the
+Body Part pivots.
+
+### Prediction status
+
+| # | Prediction (written before analysis) | Status |
+|---|---|---|
+| 1 | Knee injuries are the most common | Not supported: ankle was marginally higher (1,128 vs 1,115). Near-tie. |
+| 2 | 2019-20 has more injuries than 2010-11, despite COVID | Supported on matched events only; not established overall (see Q2). |
+| 3 | Teams do not differ in injuries by type | Not supported at 5% (p = 0.013), but the effect is small (V = 0.10) and diffuse (see Q3). |
+| 4 | The number of injuries increases over time | Pending (Q4) |
+| 5 | Repeat injuries increase over time | Pending |
+
+### Q1: Types of injury and the most common
+
+**Method:** PivotTable on `tblEvents` (sheet `events_values`), Body Part in rows,
+Sum of Event Start as the value (one event = same player and Body Part, each row
+within 60 days of the previous). An empty "(blank)" row (0 events) was filtered
+out. Pivot grand total reconciles to 5,648 matched events.
+
+**Result (matched events only, n = 5,648; 22 body parts):**
+
+| Rank | Body Part | Events | Share of matched |
+|------|-----------|--------|------------------|
+| 1 | Ankle | 1,128 | 19.97% |
+| 2 | Knee | 1,115 | 19.74% |
+| 3 | Back | 520 | 9.21% |
+| 4 | Foot | 484 | 8.57% |
+
+Ankle and knee together make up 39.71% of matched events; the top four make up 57.49%.
+
+Chart: `figures/q1_body_part.png` (top 10 of 22 body parts, the remaining 12 grouped
+as "Other" (1,040 events)).
+
+**Limitation:** a further 1,924 to 4,354 events have no Body Part and are not
+counted here.
+
+**Finding:** Ankle, knee, back and foot were the most common body parts, together making up 57.49% of matched events. These figures cover matched events only. A further 1,924 to 4,354 events have no Body Part recorded, so the results could differ if those events had been classified. Ankle and knee are each more than twice as common as the third-ranked body part (back, 520 events), so they are likely to remain the top two unless the unmatched events are distributed very differently from the matched ones. That cannot be checked, because those events have no Body Part.
+
+**Prediction check:** Not supported. I predicted knee injuries would be the most
+common, but ankle injuries were slightly higher (1,128 vs 1,115, a gap of 13
+events). A gap this small could shrink, grow or reverse if the unmatched events
+were classified, so ankle and knee are best described as a near-tie for first.
+
+### Q2: 2010-11 vs 2019-20
+
+**Method:** PivotTable with Body Part in rows, Season in columns, Sum of Event
+Start as the value, shown as counts and as % of column total. Column totals
+reconcile to Stage 4 (496 and 684 matched events).
+
+**Counts:** matched events rose from 496 (2010-11) to 684 (2019-20), +38%. This
+counts only events with a Body Part. Including the unmatched events gives about
++11% at the lower bound and about -17% at the upper bound, so the direction of
+change depends on how the unmatched events are counted. The matched share of all
+events rose between the two seasons: from 68.3% to 85.2% at the lower bound and
+from 47.1% to 78.6% at the upper bound. A larger share of events had a Body Part
+recorded in 2019-20, so part of the rise in matched events may reflect better
+recording rather than more injuries. Neither season is adjusted for season
+length, and 2019-20 was irregular.
+
+**Types (share of each season's matched events):** knee fell from 24.40% to 19.44%
+(-4.96 points), back from 10.28% to 7.16% (-3.12), ankle from 20.56% to 18.13%
+(-2.43) and foot from 8.87% to 6.58% (-2.29). The largest rises were shoulder
+(+2.15 points), hip (+1.93) and hamstring (+1.82). Several categories have small
+counts (for example shoulder 14 vs 34, concussion 9 vs 21), so a few events move
+the percentages noticeably. Knee exceeds ankle in both seasons (121 vs 102 and
+133 vs 124), although ankle leads over the full decade, which is consistent with
+the near-tie found in Q1.
+
+**Prediction check:** "2019-20 has more injuries than 2010-11 despite COVID" is
+supported on matched events only and not established overall, because the
+direction flips with the unmatched bound.
+
+**Limitations:** the two seasons come from different recording eras (2010-11 mostly
+per-game DNP rows; 2019-20 IL entries with no Rest rows), 1,924 to 4,354 events have
+no Body Part, and no statistical test was run on the differences in type shares.
+
+### Q3: Do teams differ in injury type?
+
+**Method:** I compared the 30 teams on the top 5 body parts from Q1 (ankle, knee,
+back, foot, hamstring; n = 3,528 matched events). The five were chosen from the
+pooled data before looking at team results; the 5th place is a near-tie
+(hamstring 281 vs shoulder 274), so the cutoff is arbitrary. Each event is
+assigned to the team on its first row. Test: chi-square test of independence on
+the 30 x 5 table of counts, with expected counts = row total x column total /
+grand total (smallest expected count 7.17, above the usual minimum of 5).
+Adjusted standardised residuals show where any difference sits: the Pearson
+residual, (observed - expected) / sqrt(expected), divided by
+sqrt((1 - row total / n) x (1 - column total / n)).
+
+**Decision rule:** no rule was written down before running the test. I used the
+conventional 5% significance level and read Cramer's V alongside the p-value,
+because with 3,528 events even very small differences can be statistically
+detectable.
+
+**Result:** chi-square = 152.75, df = 116, p = 0.013, Cramer's V = 0.10 (a small
+effect). 10 of 150 adjusted standardised residuals are beyond +/-2, compared with
+about 7 expected by chance. The largest is -2.89 (76ers, ankle: fewer events than
+expected), followed by -2.84 (Hawks, foot: also fewer). None passes the Bonferroni
+cutoff of about +/-3.59 for testing 150 cells at once. The cells are not
+independent, so the comparison with 7 is only a rough guide.
+
+**Finding:** the overall test detects a difference in the mix of top-5 injury types
+between teams. Many small departures add up to a significant overall result, but no
+single one is large enough to survive correction for 150 comparisons, so I cannot
+single out any team and body-part combination as clearly different.
+
+**Prediction check:** "teams will not differ in injuries by type" is not supported
+by the overall test at the 5% level (p = 0.013), but the effect is small (V = 0.10)
+and diffuse, so teams look broadly similar in practice.
+
+**Limitations:** events from the same player are not independent, so the p-value is
+probably somewhat too small; differences between teams may reflect how each team's
+injuries were reported in the source and not real differences in injury type; only
+the top 5 types are included, so the other 17 body parts and the 1,924 to 4,354
+unmatched events are not tested.
+
+Figure: `figures/q3_team_residuals.png` (adjusted standardised residuals)
+
+## Figures
+- `figures/q1_body_part.png`: top 10 body parts plus "Other", matched events (counts)
+- `figures/q2_shares_by_season.png`: body-part share of matched events, 2010-11 vs 2019-20
+- `figures/q3_team_residuals.png`: adjusted standardised residuals, team by body part
+
