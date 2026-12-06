@@ -13,6 +13,8 @@
 3) I wouldn't expect teams to differ in their injuries by type. 
 4) I would expect the number of injuries to increase over time 
 
+No prediction was written for question 5.
+
 ## Data cleaning log
 
 ### Stage 1: Inspection
@@ -24,13 +26,13 @@
 
 ### Stage 2: Separating injuries from returns
 - Added a Row Type column in `clean_data` (`raw_data` left untouched), based on whether Acquired and Relinquished are filled:
-  - Injury: 17,559 rows (Relinquished only)
+  - Injury: 17,558 rows (Relinquished only)
   - Return: 9,541 rows (Acquired only)
   - Both: 1 row
-  - Neither: 4 rows
+  - Neither: 5 rows
   - Total: 27,105 (reconciles to the raw data)
-- Reconciliation: Return + Both = 9,542 (matches the Acquired count); Injury + Both = 17,560 (matches the Relinquished count); Neither − Both = 3, which accounts for the gap in Stage 1.
-- The Injury rows were copied as values into a new sheet, `stage_2` (17,559 rows; a PivotTable on `stage_2` also totals 17,559). The original row number was not kept; rows can be traced back by Date, player and Notes.
+- Reconciliation: Return + Both = 9,542 (matches the Acquired count). Injury + Both = 17,559, one short of the raw Relinquished count (17,560) because the 76ers row (Relinquished = "76ers", a team name) is reclassified as Neither (see Decisions); adding it back gives 17,560 ✓. Counting that reclassified row with the other Neither rows, Neither − Both − 1 = 3, which accounts for the gap in Stage 1.
+- The Injury rows were copied as values into a new sheet, `stage_2` (17,558 rows; a PivotTable on `stage_2` also totals 17,558). The original row number was not kept; rows can be traced back by Date, player and Notes.
 
 ### Stage 3a: Season assignment
 - Added two columns to `stage_2`: `Season Start Year` (number) and `Season` (text, e.g. `2014-15`). The settings sit on the `parameters` sheet as named cells: `SeasonStartMonth` (7), `ExcStart` (1 Jul 2020) and `ExcEnd` (6 Oct 2020), so the rule can be changed and tested without editing formulas.
@@ -53,7 +55,7 @@
 | 2017-18 | 1,889 | 1,876 | −13 |
 | 2018-19 | 1,437 | 1,438 | +1 |
 | 2019-20 | 1,358 | 1,355 | −3 |
-| **Total** | **17,559** | **17,559** | **0** |
+| **Total** | **17,558** | **17,558** | **0** |
 
 **Exception (COVID, 2019-20):** The 2019-20 season was suspended in March 2020 and finished in the bubble, with the Finals ending in October 2020. All 190 rows dated 1 Jul 2020 to 6 Oct 2020 (the end of the data) are therefore assigned to `2019-20`, not the next season. No data exists for the 2020-21 season (it began in December 2020).
 
@@ -83,7 +85,7 @@
 
 **Whole-word matching:** short keywords can match inside other words: `hip` matched "chip fracture in left ankle", and `leg` matched "legal problems". The formula pads the note with a space at each end, and `hip` and `leg` carry spaces in the table so they only match whole words. Other keywords were read against their matches with a UNIQUE/FILTER list.
 
-**Dictionary versions (share of 17,559 rows with No match):**
+**Dictionary versions (share of 17,558 rows with No match):**
 
 | Version | Body Part | Nature |
 |---|---|---|
@@ -96,7 +98,7 @@
 I stopped adding keywords when the biggest unmatched rows were the legitimate ones (bare "placed on IL", rest, illness, DNP) and the remaining gaps were phrases of about 10 rows or fewer.
 
 **Checks:**
-- Both pivots total 17,559, with no blank or zero category. Confirmed after refresh.
+- Both pivots total 17,558, with no blank or zero category. Confirmed after refresh.
 - **Spot-check:** 50 random rows (sample fixed as values), judged blind against these rules. Body Part: 49 of 50 correct (the miss: "bruised left leg", where `leg` was not yet a keyword). Nature: 49 of 50 (the miss: "adverse reaction to medicine", not matched as illness). Both were fixed afterwards (keywords `leg`, `allergic`, `adverse`). 35 of the 50 rows had a body part and 15 were No match. One error in 50 gives a 95% interval of roughly 0.4% to 10% for the error rate, so the sample is too small to be precise. It was not repeated on a sample of rows with a body part only.
 - One more ambiguous row was counted as correct: a note naming two problems ("sore foot / ankle injury") gets one Body Part and one Nature, chosen independently.
 
@@ -104,7 +106,7 @@ I stopped adding keywords when the biggest unmatched rows were the legitimate on
 
 ### Reporting changes across seasons
 - **No match share by season (Body Part):** 2010-11 37.9%, 2011-12 27.6%, 2012-13 27.2%, 2013-14 25.2%, 2014-15 41.6%, 2015-16 43.3%, 2016-17 43.2%, 2017-18 43.9%, 2018-19 29.7%, 2019-20 23.8%. It is not flat. The spot-check found about 1 error in 50, so the dictionary does not explain the shift.
-- I added a `Status` column from the format of each note: IL (contains "placed on IL"), DNP, DTD, Out ("(out for season/indefinitely)") or Other. Counts total 17,559 (DNP 4,654; DTD 3,387; IL 8,303; Out 1,156; Other 59).
+- I added a `Status` column from the format of each note: IL (contains "placed on IL"), DNP, DTD, Out ("(out for season/indefinitely)") or Other. Counts total 17,558 (DNP 4,654; DTD 3,387; IL 8,302; Out 1,156; Other 59).
 
 | Season | Rows | DNP | DTD | IL | Body Part No match |
 |---|---|---|---|---|---|
@@ -116,20 +118,22 @@ I stopped adding keywords when the biggest unmatched rows were the legitimate on
 | 2015-16 | 1,635 | 0.4% | 40.6% | 49.9% | 43.3% |
 | 2016-17 | 1,824 | 0.6% | 37.7% | 53.3% | 43.2% |
 | 2017-18 | 1,889 | 0.2% | 26.4% | 65.3% | 43.9% |
-| 2018-19 | 1,437 | 0.0% | 31.3% | 60.7% | 29.7% |
+| 2018-19 | 1,436 | 0.0% | 31.3% | 60.7% | 29.7% |
 | 2019-20 | 1,358 | 0.0% | 29.3% | 62.7% | 23.8% |
 
 - **The 2013-14 explanation:** "(DNP)" entries make up 68% of that season's rows (1,643 of 2,402) and almost vanish from 2014-15 on, with "(DTD)" entries growing at the same time. The likely explanation is a change in how the source recorded injuries around 2014-15: earlier seasons contain many per-game "did not play" entries, so the same injury appears in several rows.
 - **Check on one player:** Jason Smith (Pelicans, 2013-14) has 38 DNP rows, all for the right knee ("bone bruise in right knee" on 27 Dec 2013, then "right knee injury (DNP)" from 18 Jan 2014). After 18 Jan the rows fall every 1–3 days, with gaps of up to 10 days (12–22 Feb). This is consistent with one row per missed game, so a single injury appears as many rows. The Nature label changes within the run (Contusion, then Unspecified) but the Body Part stays Knee, which is why Stage 4 matches on Body Part and not Nature.
 - **Consequence:** raw row counts cannot be compared across the 2014 break, and a drop in rows in 2014-15 is not evidence of fewer injuries. DNP notes almost always name a body part, while bare "placed on IL" notes do not, which is why the No match share moves with the format mix.
 - **How seasons are made comparable:** Stage 4 collapses repeated reports into unique injury events (same player and same Body Part within 60 days), so counts no longer depend on how many rows the source wrote per injury. Events are still compared with care across the 2014-15 and 2018-19 recording changes; see Stage 4 for the results and the range for rows with no body part.
+
 ### Decisions
 - **Both (1 row):** John Collins, 23/03/18. Name appeared in both columns, but Notes said "returned to lineup", so it is a return. Excluded from the injury analysis. This shows the Acquired/Relinquished rule is a shortcut, and the Notes text is the real signal.
 - **Neither (4 rows):** no player named in either column (one "placed on IL", two "activated from IL", one COVID-19 entry). Excluded because they can't be attributed to a player or an injury type.
-- **Total excluded at this step:** 5 of 27,105 rows (about 0.02%), so the effect on results is negligible.
 - **Blank Team (2 injury rows):** rows 13009 (2/09/15, Glen Davis) and 13011 (3/09/15, Landry Fields). Filled from ESPN team history as of those dates (Glen Davis → Clippers, Landry Fields → Raptors). Edited in `clean_data` only; `raw_data` untouched.
 - **Unexpected team name "Bullets" (1 row, 5/11/17):** The Washington Bullets became the Wizards in 1997, so this is a data-entry error. Changed to "Wizards" in `clean_data` (`raw_data` untouched). Basis: the player on that row (Marion Hillard) was on the Wizards on that date, confirmed on ESPN's website.
+- **Unexpected player name "76ers" (1 injury row, 27/12/18):** Raw row 23271 has Relinquished = "76ers" (a team name) with Notes "placed on IL". This is a data-entry error. Unlike the Bullets row, no player can be identified from the note, so the row is treated as Neither (unknown player) in `clean_data` (Row Type changed from Injury to Neither; `raw_data` untouched) and excluded from the injury analysis.
 - **Illness rows (e.g. flu, stomach virus, infections):** kept, not deleted. They get Nature = Illness and, because they name no body part, Body Part = No match, so they fall outside the body-part analysis. Illness is reported as a separate count.
+- **Total excluded at this step:** 6 of 27,105 rows (about 0.02%), so the effect on results is negligible.
 
 ### Team name standardisation
 - Team names changed during 2010-2020 (New Orleans Hornets → Pelicans in 2013; Charlotte Bobcats → Hornets in 2014), so the same franchise appears under different names. The Team column is kept as recorded; a new column `Team Clean` holds standardised names, using today's franchise names.
@@ -162,8 +166,8 @@ A unique injury event is a run of injury rows for the **same player and the same
 
 ### Method
 - **Matched set:** the 11,506 injury rows that have a Body Part, excluding Rest and Illness, copied as values to `stage_4_events` and sorted by player, Body Part and date. `Gap days` is the days since the previous row for the same player and Body Part. `Event Start` is 1 if there is no previous row or the gap is more than N, and 0 otherwise. N is a named cell (`NWindow`), so it can be changed and re-tested. Events per season = sum of `Event Start` by Season.
-- **Unmatched set:** the 4,354 rows with Body Part = No match, excluding Rest and Illness, in `stage_4_unmatched`, sorted by player and date.
-- **Reconciliation:** 11,506 matched + 4,354 unmatched + 1,699 Rest/Illness = 17,559 injury rows.
+- **Unmatched set:** the 4,353 rows with Body Part = No match, excluding Rest and Illness, in `stage_4_unmatched`, sorted by player and date.
+- **Reconciliation:** 11,506 matched + 4,353 unmatched + 1,699 Rest/Illness = 17,558 injury rows.
 
 ### Rules
 - **Team is not part of the key.** An injury belongs to the player and players are traded mid-injury. Of the 5,858 continuation rows at N = 60 (same player and Body Part, gap of 60 days or less), only 32 (0.55%) changed team, so adding Team to the key would add at most 32 events (0.6%). Each event is assigned to the team on its first row.
@@ -222,18 +226,18 @@ Events per season. Matched events use rows with a Body Part (Rest and Illness ex
 | 2015-16 | 559 | 208 | 474 | 767 | 1,033 |
 | 2016-17 | 590 | 209 | 529 | 799 | 1,119 |
 | 2017-18 | 643 | 268 | 637 | 911 | 1,280 |
-| 2018-19 | 640 | 145 | 324 | 785 | 964 |
+| 2018-19 | 640 | 144 | 323 | 784 | 963 |
 | 2019-20 | 684 | 119 | 186 | 803 | 870 |
-| **Total** | **5,648** | **1,924** | **4,354** | **7,572** | **10,002** |
+| **Total** | **5,648** | **1,923** | **4,353** | **7,571** | **10,001** |
 
-- **Unmatched upper bound:** every row is its own event (4,354 rows).
-- **Unmatched lower bound:** rows by the same player within 60 days are merged (1,924).
+- **Unmatched upper bound:** every row is its own event (4,353 rows).
+- **Unmatched lower bound:** rows by the same player within 60 days are merged (1,923).
 - The direction of change from 2010-11 to 2019-20 depends on the bound used (about +11% on the lower total, -17% on the upper), so comparisons across recording eras are treated with caution. Season counts are not yet adjusted for season length (2011 lockout, 2019-20).
-- Of the 2,430 short-gap rows in the unmatched set, 2,076 (85.4%) repeat the previous row's exact note, mostly plain "placed on IL", and 354 (14.6%) differ. Identical wording cannot show whether a pair is the same injury re-listed or a new stint, so the true number of unmatched events remains somewhere in the 1,924-4,354 range. Many differing pairs are the same injury described differently (e.g. "hernia (DNP)" then "surgery to repair sports hernia"), because those body parts are missing from the keyword table.
+- Of the 2,430 short-gap rows in the unmatched set, 2,076 (85.4%) repeat the previous row's exact note, mostly plain "placed on IL", and 354 (14.6%) differ. Identical wording cannot show whether a pair is the same injury re-listed or a new stint, so the true number of unmatched events remains somewhere in the 1,923-4,353 range. Many differing pairs are the same injury described differently (e.g. "hernia (DNP)" then "surgery to repair sports hernia"), because those body parts are missing from the keyword table.
 
 ### Known limitations (Stage 4)
 - **Unmatched events are a range**, not a single number (see Results).
-- **Missed Body Part keywords:** "adductor" (72 rows), "rib" (77) and "nose" (35) are not in `tblBodyPart`. These 184 rows (1.0% of 17,559) stay as No match.
+- **Missed Body Part keywords:** "adductor" (72 rows), "rib" (77) and "nose" (35) are not in `tblBodyPart`. These 184 rows (1.0% of 17,558) stay as No match.
 - **Side ignored:** left and right of the same body part are treated as one injury, so a left-then-right injury in one window would be merged.
 - **Non-injury rows beyond Rest:** a few notes ("personal reasons", "conditioning") are not injuries but are not labelled Rest.
 - **Nature not comparable** with 2018-20, where it is often missing.
@@ -256,6 +260,7 @@ Body Part pivots.
 | 2 | 2019-20 has more injuries than 2010-11, despite COVID | Supported on matched events only; not established overall (see Q2). |
 | 3 | Teams do not differ in injuries by type | Not supported at 5% (p = 0.013), but the effect is small (V = 0.10) and diffuse (see Q3). |
 | 4 | The number of injuries increases over time | Can't tell: direction depends on the unmatched bound; rise within 2014-18 only (see Q4). |
+| 5 | (none written) | No prediction was written before the analysis, so there is no prediction check for Q5. |
 
 ### Q1: Types of injury and the most common
 
@@ -278,10 +283,10 @@ Ankle and knee together make up 39.71% of matched events; the top four make up 5
 Chart: `figures/q1_body_part.png` (top 10 of 22 body parts, the remaining 12 grouped
 as "Other" (1,040 events)).
 
-**Limitation:** a further 1,924 to 4,354 events have no Body Part and are not
+**Limitation:** a further 1,923 to 4,353 events have no Body Part and are not
 counted here.
 
-**Finding:** Ankle, knee, back and foot were the most common body parts, together making up 57.49% of matched events. These figures cover matched events only. A further 1,924 to 4,354 events have no Body Part recorded, so the results could differ if those events had been classified. Ankle and knee are each more than twice as common as the third-ranked body part (back, 520 events), so they are likely to remain the top two unless the unmatched events are distributed very differently from the matched ones. That cannot be checked, because those events have no Body Part.
+**Finding:** Ankle, knee, back and foot were the most common body parts, together making up 57.49% of matched events. These figures cover matched events only. A further 1,923 to 4,353 events have no Body Part recorded, so the results could differ if those events had been classified. Ankle and knee are each more than twice as common as the third-ranked body part (back, 520 events), so they are likely to remain the top two unless the unmatched events are distributed very differently from the matched ones. That cannot be checked, because those events have no Body Part.
 
 **Prediction check:** Not supported. I predicted knee injuries would be the most
 common, but ankle injuries were slightly higher (1,128 vs 1,115, a gap of 13
@@ -318,7 +323,7 @@ supported on matched events only and not established overall, because the
 direction flips with the unmatched bound.
 
 **Limitations:** the two seasons come from different recording eras (2010-11 mostly
-per-game DNP rows; 2019-20 IL entries with no Rest rows), 1,924 to 4,354 events have
+per-game DNP rows; 2019-20 IL entries with no Rest rows), 1,923 to 4,353 events have
 no Body Part, and no statistical test was run on the differences in type shares.
 
 ### Q3: Do teams differ in injury type?
@@ -358,17 +363,10 @@ and diffuse, so teams look broadly similar in practice.
 **Limitations:** events from the same player are not independent, so the p-value is
 probably somewhat too small; differences between teams may reflect how each team's
 injuries were reported in the source and not real differences in injury type; only
-the top 5 types are included, so the other 17 body parts and the 1,924 to 4,354
+the top 5 types are included, so the other 17 body parts and the 1,923 to 4,353
 unmatched events are not tested.
 
 Figure: `figures/q3_team_residuals.png` (adjusted standardised residuals)
-
-## Figures
-- `figures/q1_body_part.png`: top 10 body parts plus "Other", matched events (counts)
-- `figures/q2_shares_by_season.png`: body-part share of matched events, 2010-11 vs 2019-20
-- `figures/q3_team_residuals.png`: adjusted standardised residuals, team by body part
-- `figures/q4_trend.png`: injury events per season (matched, total lower, total upper) with era markers
-
 
 ### Q4: Has the number of injuries increased over time?
 
@@ -384,7 +382,7 @@ three measures rise and the result does not depend on a recording change.
 |---|---|---|---|
 | 2010-14 | -1.0% | -8.7% | -12.9% |
 | 2014-18 | +9.7% | +15.0% | +25.7% |
-| 2018-20 | +6.9% | +2.3% | -9.8% |
+| 2018-20 | +6.9% | +2.4% | -9.7% |
 
 **Result:** from 2010-11 to 2019-20, matched events rose 38% and the lower total
 about 11%, but the upper total fell about 17%. In 2010-14 the counts moved up and
@@ -396,6 +394,69 @@ disagree.
 determined. There is a rise within 2014-18, but the direction over the whole
 period depends on how unmatched events are counted, and the recording style
 changed between eras.
+
 **Limitations:** counts are not adjusted for season length (2011-12 lockout,
 irregular 2019-20), each era has only two to four seasons, and no statistical
 test was run.
+
+### Q5: Which players have the most injuries?
+
+**Method:** PivotTable on `tblEvents` (sheet `events_values`), Player in rows, Sum
+of Event Start as the value, sorted largest to smallest. With no filter the grand
+total reconciles to 5,648 matched events. An event belongs to the player, so
+Team is not used. I then kept players with 25 or more events (Value Filter,
+greater than or equal to 25), copied the result to plain cells and charted
+that copy, so later pivot changes cannot alter the chart.
+
+**Decision rule (set after seeing the ranked list):** a strict top 10 would have
+cut through a three-way tie at 25 events (rank 10) and dropped two of the three
+players arbitrarily, so I used a cutoff of 25 or more. This gives 12 players.
+
+**Result (matched events only; Rest and Illness excluded):**
+
+| Rank | Player | Events |
+|------|--------|--------|
+| 1 | Anthony Davis | 35 |
+| 2 | Dwyane Wade | 33 |
+| =3 | Nene Hilario, Kyrie Irving, Kevin Love, Derrick Rose | 30 each |
+| 7 | Rajon Rondo | 29 |
+| 8 | Danilo Gallinari | 28 |
+| 9 | Jameer Nelson | 26 |
+| =10 | Wilson Chandler, Tony Parker, Ersan Ilyasova | 25 each |
+
+The 12 players account for 346 of 5,648 matched events (6.1%). Davis, the highest,
+has 35 events (0.6% of all matched events). The gap from first place to the cutoff is
+10 events, and the gaps between neighbouring ranks are 0 to 3 events, so the exact
+order is fragile and the ties matter.
+
+Chart: `figures/q5_top_players.png`
+
+**Finding:** no single player stands far above the rest. Davis (35) leads Wade (33)
+by 2 events and the four players tied at 30 by 5; Wade leads that group by 3. The
+top of the list is better described as a cluster than a clear ranking.
+
+**Prediction check:** no prediction was written for Q5 before the analysis, so
+there is none to check.
+
+**Limitations:**
+- Counts cover matched events only. A player with many "placed on IL" rows and no
+  Body Part is undercounted, because those 1,923 to 4,353 events are not counted
+  for any player here.
+- Counts are raw. The data has no games played, minutes or seasons per player, so
+  a player who appears in more seasons has more opportunity to be injured. This
+  ranks players by recorded events, not by injury proneness.
+- An event is the same player and Body Part within 60 days of the previous row.
+  Repeated injuries to the same body part within that window count once, and
+  recurrences after a longer gap count again.
+- 352 Player values had leading or trailing spaces. I tested whether the same
+  player appeared under both a spaced and an unspaced name (0 cases), so no
+  counts are split. Other spelling variants were not checked systematically.
+- The 25-event cutoff was chosen after seeing the list, and no statistical test
+  was run on the differences between players.
+
+## Figures
+- `figures/q1_body_part.png`: top 10 body parts plus "Other", matched events (counts)
+- `figures/q2_shares_by_season.png`: body-part share of matched events, 2010-11 vs 2019-20
+- `figures/q3_team_residuals.png`: adjusted standardised residuals, team by body part
+- `figures/q4_trend.png`: injury events per season (matched, total lower, total upper) with era markers
+- `figures/q5_top_players.png`: players with 25+ matched injury events

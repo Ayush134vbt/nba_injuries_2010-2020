@@ -1,0 +1,30 @@
+﻿Keyword,Category,Priority,Rows
+metatarsal,Foot,1,6
+plantar,Foot,1,101
+foot,Foot,2,779
+finger,Finger,1,170
+hand,Hand,2,246
+wrist,Wrist,1,265
+ hip,Hip,1,383
+achilles,Achilles,1,263
+groin,Groin,1,388
+shin,Shin,1,51
+ankle,Ankle,1,2213
+knee,Knee,1,2728
+hamstring,Hamstring,1,654
+back,Back,1,952
+acl,Knee,1,144
+meniscus,Knee,1,152
+calf,Calf,1,424
+thigh,Thigh,1,124
+shoulder,Shoulder,1,532
+elbow,Elbow,1,189
+concussion,Concussion,1,297
+thumb,Finger,1,175
+quadricep,Quad,1,218
+toe,Foot,1,210
+neck,Neck,1,102
+abdominal,Abdominal,1,85
+heel,Foot,1,86
+eye,Head,1,73
+ leg ,Leg,2,112
