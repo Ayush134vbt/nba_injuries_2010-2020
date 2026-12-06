@@ -130,7 +130,7 @@ I stopped adding keywords when the biggest unmatched rows were the legitimate on
 - **Both (1 row):** John Collins, 23/03/18. Name appeared in both columns, but Notes said "returned to lineup", so it is a return. Excluded from the injury analysis. This shows the Acquired/Relinquished rule is a shortcut, and the Notes text is the real signal.
 - **Neither (4 rows):** no player named in either column (one "placed on IL", two "activated from IL", one COVID-19 entry). Excluded because they can't be attributed to a player or an injury type.
 - **Blank Team (2 injury rows):** rows 13009 (2/09/15, Glen Davis) and 13011 (3/09/15, Landry Fields). Filled from ESPN team history as of those dates (Glen Davis → Clippers, Landry Fields → Raptors). Edited in `clean_data` only; `raw_data` untouched.
-- **Unexpected team name "Bullets" (1 row, 5/11/17):** The Washington Bullets became the Wizards in 1997, so this is a data-entry error. Changed to "Wizards" in `clean_data` (`raw_data` untouched). Basis: the player on that row (Marion Hillard) was on the Wizards on that date, confirmed on ESPN's website.
+- **Unexpected team name "Bullets" (1 row, 5/11/17):** The Washington Bullets became the Wizards in 1997, so this is a data-entry error. Changed to "Wizards" in `clean_data` (`raw_data` untouched). Basis: the player on that row (Marion Hillard) was on the Wizards on that date, confirmed via ESPN's player history page.
 - **Unexpected player name "76ers" (1 injury row, 27/12/18):** Raw row 23271 has Relinquished = "76ers" (a team name) with Notes "placed on IL". This is a data-entry error. Unlike the Bullets row, no player can be identified from the note, so the row is treated as Neither (unknown player) in `clean_data` (Row Type changed from Injury to Neither; `raw_data` untouched) and excluded from the injury analysis.
 - **Illness rows (e.g. flu, stomach virus, infections):** kept, not deleted. They get Nature = Illness and, because they name no body part, Body Part = No match, so they fall outside the body-part analysis. Illness is reported as a separate count.
 - **Total excluded at this step:** 6 of 27,105 rows (about 0.02%), so the effect on results is negligible.
@@ -460,3 +460,15 @@ there is none to check.
 - `figures/q3_team_residuals.png`: adjusted standardised residuals, team by body part
 - `figures/q4_trend.png`: injury events per season (matched, total lower, total upper) with era markers
 - `figures/q5_top_players.png`: players with 25+ matched injury events
+
+## Summary of findings
+
+A ten-season dataset of NBA transaction notes (27,105 rows, 2010-11 to 2019-20) was reduced to 5,648 unique matched injury events, with a further 1,923 to 4,353 unmatched events whose body part was not recorded. The dataset describes reports, not injuries — the recording style changed twice (around 2014-15 and 2018-19), so raw row counts are not comparable between seasons.
+
+- **Most common body parts (Q1):** ankle (1,128) and knee (1,115) are a near-tie for first, together about 40% of matched events; back (520) and foot (484) round out the top four.
+- **2010-11 vs 2019-20 (Q2):** matched events rose 38% (496 → 684), but the direction flips to -17% at the unmatched upper bound. Part of the rise reflects better body-part recording in 2019-20, so the comparison is not settled.
+- **Teams differ in injury type (Q3):** chi-square on 30 teams × top-5 body parts gives p = 0.013, but Cramér's V = 0.10 is a small effect and no single team-by-body-part cell survives Bonferroni correction. Teams look broadly similar in practice.
+- **Change over time (Q4):** cannot be determined. Matched events rose and the lower total rose modestly over the decade, but the upper total fell; and the recording style changed between eras. Only within 2014-18 do all three measures rise together.
+- **Top players (Q5):** 12 players had 25+ matched events, led by Anthony Davis (35) and Dwyane Wade (33), with four players tied at 30. The top of the list is a cluster rather than a clear ranking, and counts are not adjusted for how many seasons or minutes each player had.
+
+Three predictions were written before the analysis. One (teams do not differ) was not supported by the overall test but fits practically; two (knee most common; more injuries in 2019-20) are unsupported or undecidable once the limitations are honoured; one (injuries rise over time) is undecidable from this data.
